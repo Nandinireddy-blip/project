@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orix Tablet Collection</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+body{background:#f5f5f7;}
+
+.section-page{
+padding:100px 8%;
+text-align:center;
+}
+
+.section-page h2{
+font-size:42px;
+margin-bottom:10px;
+}
+
+.section-page p{
+color:#6e6e73;
+margin-bottom:60px;
+}
+
+.tablet-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:40px;
+}
+
+.tablet-card{
+background:#fff;
+padding:25px;
+border-radius:20px;
+box-shadow:0 20px 40px rgba(0,0,0,0.08);
+transition:.4s;
+}
+
+.tablet-card:hover{
+transform:scale(1.05);
+}
+
+.tablet-card img{
+width:100%;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+.price{
+display:block;
+color:#d32f2f;
+font-weight:600;
+margin:15px 0;
+}
+
+.button-group{
+display:flex;
+gap:10px;
+justify-content:center;
+}
+
+.cart-btn,.buy-btn{
+padding:8px 16px;
+border-radius:20px;
+cursor:pointer;
+}
+
+.cart-btn{
+border:1px solid #0071e3;
+background:transparent;
+color:#0071e3;
+}
+
+.buy-btn{
+border:none;
+background:#0071e3;
+color:#fff;
+}
+
+/* CART */
+.cart-overlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.4);
+display:none;
+}
+
+.cart-sidebar{
+position:fixed;
+right:-380px;
+top:0;
+width:350px;
+height:100%;
+background:#fff;
+transition:.4s;
+display:flex;
+flex-direction:column;
+}
+
+.cart-sidebar.active{right:0;}
+.cart-overlay.active{display:block;}
+
+.cart-header{
+display:flex;
+justify-content:space-between;
+padding:20px;
+border-bottom:1px solid #eee;
+}
+
+.cart-items{
+flex:1;
+padding:20px;
+overflow:auto;
+}
+
+.cart-footer{
+padding:20px;
+border-top:1px solid #eee;
+}
+
+/* BUY MODAL */
+.product-modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.5);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.product-modal.active{display:flex;}
+
+.product-content{
+background:#fff;
+width:90%;
+max-width:700px;
+border-radius:20px;
+padding:30px;
+display:flex;
+gap:30px;
+position:relative;
+}
+#checkoutForm{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+#checkoutForm input,
+#checkoutForm textarea{
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+#checkoutForm input:focus,
+#checkoutForm textarea:focus{
+    border-color:#0071e3;
+    outline:none;
+}
+.product-left img{
+width:220px;
+}
+
+.option-group{
+display:flex;
+gap:10px;
+margin:15px 0;
+}
+
+.option-group button{
+padding:6px 12px;
+border-radius:20px;
+border:1px solid #0071e3;
+background:transparent;
+cursor:pointer;
+}
+
+.option-group button.active{
+background:#0071e3;
+color:#fff;
+}
+
+.close-product{
+position:absolute;
+top:15px;
+right:15px;
+cursor:pointer;
+font-size:18px;
+}
+/* ===== DELIVERY DATE ===== */
+.delivery-date{
+    font-weight:600;
+    color:#2e7d32;
+    margin:15px 0;
+}
+
+/* ===== TRACKING BAR ===== */
+.tracking-container{
+    margin-top:25px;
+    text-align:left;
+}
+
+.progress-bar{
+    display:flex;
+    justify-content:space-between;
+    position:relative;
+    margin-top:15px;
+}
+
+.progress-bar::before{
+    content:"";
+    position:absolute;
+    top:50%;
+    left:0;
+    height:4px;
+    width:100%;
+    background:#ddd;
+    transform:translateY(-50%);
+    z-index:0;
+}
+
+.progress{
+    position:absolute;
+    top:50%;
+    left:0;
+    height:4px;
+    width:0%;
+    background:#2e7d32;
+    transform:translateY(-50%);
+    z-index:1;
+    transition:1s ease;
+}
+
+.step{
+    background:#fff;
+    border:3px solid #ddd;
+    border-radius:50%;
+    width:20px;
+    height:20px;
+    z-index:2;
+}
+
+.step.active{
+    border-color:#2e7d32;
+    background:#2e7d32;
+}
+</style>
+</head>
+
+<body>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<div class="cart-sidebar" id="cartSidebar">
+<div class="cart-header">
+<h3>Your Bag</h3>
+<span onclick="closeCart()">✕</span>
+</div>
+<div class="cart-items" id="cartItems">Your bag is empty.</div>
+<div class="cart-footer">
+Total: ₹<span id="cartTotal">0</span>
+</div>
+</div>
+
+<!-- BUY MODAL -->
+<div class="product-modal" id="productModal">
+<div class="product-content">
+<span class="close-product" onclick="closeProduct()">✕</span>
+<div class="product-left">
+<img id="productImage">
+</div>
+<div>
+<h2 id="productTitle"></h2>
+<p id="productDesc"></p>
+
+<h4>Select Variant</h4>
+<div class="option-group">
+<button onclick="selectOption(this,0)">Standard</button>
+<button onclick="selectOption(this,3000)">Pro</button>
+<button onclick="selectOption(this,6000)">Ultra</button>
+</div>
+
+<h3>Total: ₹<span id="finalPrice">0</span></h3>
+<button onclick="addConfiguredToCart()">Add to Bag</button>
+</div>
+</div>
+</div>
+
+<!-- TABLETS -->
+<section class="section-page">
+<h2>Orix Tablet Collection</h2>
+<p>Choose the tablet that fits your power and style.</p>
+
+<div class="tablet-grid">
+
+<div class="tablet-card">
+<img src="tab1.png">
+<h3>Orix Tab Air</h3>
+<p>Dual Camera. 8GB RAM. 128GB Storage.</p>
+<span class="price">₹34,999</span>
+<div class="button-group">
+<button class="cart-btn">Add to Cart</button>
+<button class="buy-btn">Buy Now</button>
+</div>
+</div>
+
+<div class="tablet-card">
+<img src="tab2.png">
+<h3>Orix Tab Pro</h3>
+<p>Triple Camera. 12GB RAM. 256GB Storage.</p>
+<span class="price">₹49,999</span>
+<div class="button-group">
+<button class="cart-btn">Add to Cart</button>
+<button class="buy-btn">Buy Now</button>
+</div>
+</div>
+
+<div class="tablet-card">
+<img src="tab3.png">
+<h3>Orix Tab Ultra</h3>
+<p>Quad Camera. 16GB RAM. 512GB Storage.</p>
+<span class="price">₹69,999</span>
+<div class="button-group">
+<button class="cart-btn">Add to Cart</button>
+<button class="buy-btn">Buy Now</button>
+</div>
+</div>
+
+</div>
+</section>
+
+<script>
+    function closeCheckout(){
+    document.getElementById("checkoutModal").classList.remove("active");
+}
+
+function selectPayment(button){
+    button.parentElement.querySelectorAll("button")
+    .forEach(btn=>btn.classList.remove("active"));
+    button.classList.add("active");
+}
+
+function placeOrder(event){
+    event.preventDefault();
+
+    const totalAmount = basePrice + extraPrice;
+    const orderID = "OD" + Math.floor(Math.random()*1000000);
+
+    document.getElementById("successProduct").innerText = currentProduct;
+    document.getElementById("successAmount").innerText = totalAmount;
+    document.getElementById("orderId").innerText = orderID;
+
+    // ===== DELIVERY DATE (5 days later) =====
+    const today = new Date();
+    today.setDate(today.getDate() + 5);
+    const options = { weekday:'long', day:'numeric', month:'long' };
+    document.getElementById("deliveryDate").innerText =
+        today.toLocaleDateString("en-IN", options);
+
+    closeCheckout();
+    document.getElementById("orderSuccess").style.display = "flex";
+
+    // Animate tracking progress
+    setTimeout(()=>{
+        document.getElementById("progressLine").style.width="50%";
+    },500);
+}
+let cart=[];
+let basePrice=0;
+let extraPrice=0;
+let currentProduct="";
+
+const cartSidebar=document.getElementById("cartSidebar");
+const cartOverlay=document.getElementById("cartOverlay");
+const cartItems=document.getElementById("cartItems");
+const cartTotal=document.getElementById("cartTotal");
+const productModal=document.getElementById("productModal");
+const finalPrice=document.getElementById("finalPrice");
+
+document.querySelectorAll(".cart-btn").forEach(btn=>{
+btn.onclick=()=>{
+const card=btn.closest(".tablet-card");
+const name=card.querySelector("h3").innerText;
+const price=parseInt(card.querySelector(".price").innerText.replace(/[₹,]/g,''));
+addToCart(name,price);
+openCart();
+};
+});
+
+document.querySelectorAll(".buy-btn").forEach(btn=>{
+btn.onclick=()=>{
+const card=btn.closest(".tablet-card");
+currentProduct=card.querySelector("h3").innerText;
+basePrice=parseInt(card.querySelector(".price").innerText.replace(/[₹,]/g,''));
+document.getElementById("productTitle").innerText=currentProduct;
+document.getElementById("productDesc").innerText=card.querySelector("p").innerText;
+document.getElementById("productImage").src=card.querySelector("img").src;
+extraPrice=0;
+finalPrice.innerText=basePrice;
+productModal.classList.add("active");
+};
+});
+
+function addToCart(name,price){
+cart.push({name,price});
+renderCart();
+}
+
+function renderCart(){
+let total=0;
+cartItems.innerHTML="";
+if(cart.length===0){
+cartItems.innerHTML="Your bag is empty.";
+cartTotal.innerText="0";
+return;
+}
+cart.forEach((item,i)=>{
+total+=item.price;
+cartItems.innerHTML+=`<div>${item.name} - ₹${item.price} 
+<span style="color:red;cursor:pointer" onclick="removeItem(${i})"> Remove</span></div><hr>`;
+});
+cartTotal.innerText=total;
+}
+
+function removeItem(i){
+cart.splice(i,1);
+renderCart();
+}
+
+function openCart(){
+cartSidebar.classList.add("active");
+cartOverlay.classList.add("active");
+}
+
+function closeCart(){
+cartSidebar.classList.remove("active");
+cartOverlay.classList.remove("active");
+}
+
+cartOverlay.onclick=closeCart;
+
+function selectOption(btn,price){
+btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+extraPrice=price;
+finalPrice.innerText=basePrice+extraPrice;
+}
+
+function closeProduct(){
+productModal.classList.remove("active");
+}
+
+function addConfiguredToCart(){
+    closeProduct();
+    document.getElementById("checkoutTotal").innerText = basePrice + extraPrice;
+    document.getElementById("checkoutModal").classList.add("active");
+}
+function continueShopping(){
+    document.getElementById("orderSuccess").style.display = "none";
+    location.reload();
+}
+</script>
+<!-- ===== CHECKOUT MODAL ===== -->
+<div class="product-modal" id="checkoutModal">
+    <div class="product-content" style="flex-direction:column; max-width:600px;">
+        <span class="close-product" onclick="closeCheckout()">✕</span>
+
+        <h2>Checkout</h2>
+
+        <form id="checkoutForm" onsubmit="placeOrder(event)">
+            <input type="text" placeholder="Full Name" required>
+            <input type="tel" placeholder="Mobile Number" required>
+            <input type="email" placeholder="Email Address" required>
+            <textarea placeholder="Full Delivery Address" required></textarea>
+            <input type="text" placeholder="Pincode" required>
+
+            <h4>Payment Method</h4>
+            <div class="option-group">
+                <button type="button" onclick="selectPayment(this)">Cash on Delivery</button>
+                <button type="button" onclick="selectPayment(this)">UPI</button>
+                <button type="button" onclick="selectPayment(this)">Credit/Debit Card</button>
+            </div>
+
+            <h3>Total Amount: ₹<span id="checkoutTotal"></span></h3>
+
+            <button class="buy-final-btn" type="submit">Place Order</button>
+        </form>
+    </div>
+</div>
+<!-- ===== ORDER SUCCESS PAGE ===== -->
+<div id="orderSuccess" style="
+position:fixed;
+inset:0;
+background:#f1f3f6;
+display:none;
+justify-content:center;
+align-items:center;
+z-index:5000;
+">
+
+<div style="
+background:#fff;
+padding:50px;
+border-radius:20px;
+text-align:center;
+width:90%;
+max-width:500px;
+box-shadow:0 20px 40px rgba(0,0,0,0.1);
+">
+
+<div style="font-size:60px;color:#2e7d32;">✔</div>
+
+<h2 style="margin:20px 0 10px;">Order Confirmed</h2>
+
+<p style="color:#555;margin-bottom:20px;">
+Thank you for shopping with Orix!
+</p>
+
+<div style="text-align:left;margin:20px 0;">
+<p><strong>Product:</strong> <span id="successProduct"></span></p>
+<p><strong>Order ID:</strong> <span id="orderId"></span></p>
+<p><strong>Total Paid:</strong> ₹<span id="successAmount"></span></p>
+</div>
+<p class="delivery-date">
+Arriving by <span id="deliveryDate"></span>
+</p>
+
+<div class="tracking-container">
+<h4>Order Status</h4>
+<div class="progress-bar">
+<div class="progress" id="progressLine"></div>
+<div class="step active"></div>
+<div class="step active"></div>
+<div class="step"></div>
+<div class="step"></div>
+</div>
+<p style="font-size:13px;margin-top:10px;color:#555;">
+Order Placed → Packed → Shipped → Delivered
+</p>
+</div>
+
+<button onclick="continueShopping()" style="
+padding:12px 25px;
+background:#2874f0;
+color:#fff;
+border:none;
+border-radius:8px;
+cursor:pointer;
+">
+Continue Shopping
+</button>
+
+</div>
+</div>
+</body>
+</html>

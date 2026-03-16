@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechNova</title>
+
+<style>
+    /* PROFILE */
+.profile {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.profile-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: black;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.profile-dropdown {
+    position: absolute;
+    right: 0;
+    top: 45px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+    display: none;
+    min-width: 120px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.profile-dropdown button {
+    width: 100%;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.profile-dropdown button:hover {
+    background: #f5f5f7;
+}
+
+.profile.active .profile-dropdown {
+    display: block;
+}
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen;
+    scroll-behavior:smooth;
+}
+
+body{
+    background:#ffffff;
+    color:#1d1d1f;
+}
+
+/* NAVBAR */
+nav{
+    position:fixed;
+    top:0;
+    width:100%;
+    background:rgba(255,255,255,0.8);
+    backdrop-filter:blur(10px);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 80px;
+    z-index:1000;
+    transition:0.4s ease;
+}
+
+nav ul{
+    list-style:none;
+    display:flex;
+    gap:30px;
+}
+
+nav a{
+    text-decoration:none;
+    color:#1d1d1f;
+    font-size:14px;
+    transition:0.3s;
+}
+
+nav a:hover{
+    opacity:0.6;
+}
+
+.logo{
+    font-weight:bold;
+    font-size:20px;
+    letter-spacing:1px;
+}
+/* SEARCH BAR */
+.search-box{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+.search-box input{
+    padding:6px 10px;
+    border-radius:20px;
+    border:1px solid #ccc;
+    outline:none;
+}
+
+.search-box button{
+    padding:6px 10px;
+    border:none;
+    background:black;
+    color:white;
+    border-radius:50%;
+    cursor:pointer;
+}
+/* SEARCH BAR */
+.search-box{
+    position:relative;
+}
+
+.search-box input{
+    padding:6px 12px;
+    border-radius:20px;
+    border:1px solid #ccc;
+    outline:none;
+}
+
+/* SEARCH SUGGESTIONS */
+#suggestions{
+    position:absolute;
+    background:white;
+    width:180px;
+    border-radius:8px;
+    top:35px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+#suggestions div{
+    padding:8px;
+    cursor:pointer;
+}
+
+#suggestions div:hover{
+    background:#f5f5f7;
+}
+
+/* BACK TO TOP BUTTON */
+#topBtn{
+    position:fixed;
+    bottom:30px;
+    right:30px;
+    padding:12px 15px;
+    border:none;
+    border-radius:50%;
+    background:black;
+    color:white;
+    cursor:pointer;
+    display:none;
+}
+
+/* PRODUCT CARDS */
+.product-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:30px;
+    padding:50px 80px;
+}
+
+.product-card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+    transition:0.4s;
+}
+
+.product-card:hover{
+    transform:translateY(-10px);
+}
+
+.product-card img{
+    width:150px;
+}
+
+.product-card button{
+    padding:10px 15px;
+    border:none;
+    border-radius:20px;
+    background:black;
+    color:white;
+    cursor:pointer;
+}
+/* AUTH BUTTONS */
+.auth-buttons{
+    display:flex;
+    gap:15px;
+}
+
+.auth-btn{
+    padding:8px 18px;
+    border-radius:20px;
+    border:1px solid black;
+    background:transparent;
+    cursor:pointer;
+    transition:0.3s ease;
+}
+
+.auth-btn:hover{
+    background:black;
+    color:white;
+}
+
+.signup-btn{
+    background:black;
+    color:white;
+}
+
+.signup-btn:hover{
+    opacity:0.8;
+}
+
+/* HERO */
+.hero{
+    margin-top:80px;
+    height:100vh;
+    background:url("https://images.unsplash.com/photo-1517336714731-489689fd1ca8") no-repeat center/cover;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;    
+    color:white;
+}
+
+.hero h1{
+    font-size:60px;
+    font-weight:600;
+    animation: fadeDown 1.5s ease forwards;
+}
+
+.hero p{
+    font-size:22px;
+    margin:20px 0;
+    opacity:0;
+    animation: fadeUp 2s ease forwards;
+}
+
+.btn{
+    padding:12px 25px;
+    border-radius:30px;
+    border:none;
+    background:white;
+    color:black;
+    font-size:14px;
+    cursor:pointer;
+    transition:0.4s ease;
+}
+
+.btn:hover{
+    background:#000;
+    color:white;
+}
+
+/* SECTIONS */
+.section{
+    padding:120px 80px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(40px);
+    transition:1s ease;
+}
+
+.section.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.section h2{
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+.section p{
+    font-size:18px;
+    color:#555;
+    margin-bottom:40px;
+}
+
+.product{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:50px;
+    flex-wrap:wrap;
+}
+
+.product img{
+    width:400px;
+    transition:0.5s ease;
+}
+
+.product img:hover{
+    transform:scale(1.05);
+}
+
+.product-info{
+    max-width:400px;
+    text-align:left;
+}
+
+.product-info h3{
+    font-size:28px;
+    margin-bottom:15px;
+}
+
+.product-info p{
+    font-size:16px;
+    color:#666;
+    margin-bottom:20px;
+}
+
+.learn-btn{
+    padding:10px 20px;
+    border-radius:25px;
+    border:1px solid black;
+    background:transparent;
+    cursor:pointer;
+    transition:0.4s ease;
+}
+
+.learn-btn:hover{
+    background:black;
+    color:white;
+}
+
+/* CONTACT SECTION */
+.contact{
+    padding:120px 80px;
+    text-align:center;
+    background:#ffffff;
+}
+
+.contact h2{
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+.contact p{
+    font-size:18px;
+    color:#555;
+    margin-bottom:40px;
+}
+
+.contact form{
+    max-width:600px;
+    margin:auto;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.contact input,
+.contact textarea{
+    padding:15px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:14px;
+    outline:none;
+    transition:0.3s;
+}
+
+.contact input:focus,
+.contact textarea:focus{
+    border-color:black;
+}
+
+.contact button{
+    padding:12px;
+    border-radius:25px;
+    border:none;
+    background:black;
+    color:white;
+    cursor:pointer;
+    transition:0.4s ease;
+}
+
+.contact button:hover{
+    opacity:0.8;
+}
+
+/* FOOTER */
+footer{
+    background:#f5f5f7;
+    padding:40px 80px;
+    text-align:center;
+    font-size:14px;
+    color:#666;
+}
+
+/* ANIMATIONS */
+@keyframes fadeDown{
+    from{opacity:0; transform:translateY(-30px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+@keyframes fadeUp{
+    from{opacity:0; transform:translateY(30px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    nav{padding:15px 30px;}
+    .section{padding:80px 30px;}
+    .hero h1{font-size:40px;}
+    .product img{width:280px;}
+    .contact{padding:80px 30px;}
+}
+/* MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    visibility:hidden;
+    opacity:0;
+    transition:0.3s;
+    z-index:2000;
+}
+
+.modal.active{
+    visibility:visible;
+    opacity:1;
+}
+
+.modal-content{
+    background:white;
+    padding:40px;
+    border-radius:15px;
+    width:90%;
+    max-width:400px;
+    text-align:center;
+    position:relative;
+}
+
+.modal-content input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.modal-content button{
+    width:100%;
+    padding:12px;
+    border:none;
+    background:black;
+    color:white;
+    border-radius:25px;
+    cursor:pointer;
+}
+
+.close{
+    position:absolute;
+    top:15px;
+    right:20px;
+    font-size:20px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div style="display:flex; align-items:center; gap:20px;">
+        
+        <div class="logo">
+            <img src="Screenshot 2026-02-20 101437.png" width="70px" height="70px">
+        </div>
+
+        <!-- LOGIN BUTTONS (NOW LEFT SIDE) -->
+        <div class="auth-buttons" id="authArea">
+            <button onclick="openLogin()" class="auth-btn">Login</button>
+            <button onclick="openSignup()" class="auth-btn signup-btn">Sign Up</button>
+        </div>
+
+    </div>
+<!-- SEARCH BAR -->
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search..." onkeyup="showSuggestions()">
+    <div id="suggestions"></div>
+</div>
+    <ul>
+        <li><a href="index.html">Store</a></li>
+        <li><a href="tablet.html">Tablet</a></li>
+        <li><a href="smartphones.html">SmartPhone</a></li>
+        <li><a href="laptops.html">Laptop</a></li>
+        <li><a href="appliances.html">AirPods and Watches</a></li>
+        <li><a href="support.html">Support</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>Future of Technology</h1>
+    <p>Powerful. Elegant. Intelligent.</p>
+    <a href="products.html"><button class="btn">Shop Now</button></a>
+</section>
+<!-- PRODUCT 1 -->
+<section class="section">
+    <h2>UltraBook X</h2>
+    <p>Supercharged performance. Stunning display.</p>
+
+    <div class="product">
+        <img src="laptop.jpeg">
+        <div class="product-info">
+            <h3>Thin. Light. Powerful.</h3>
+            <p>Experience next-level speed with the latest processor and retina display.</p>
+        </div>
+    </div>
+</section>
+
+<!-- PRODUCT 2 -->
+<section class="section" style="background:#f5f5f7;">
+    <h2>SmartPhone Pro</h2>
+    <p>Next generation mobile experience.</p>
+
+    <div class="product">
+        <div class="product-info">
+            <h3>Capture Every Detail</h3>
+            <p>Advanced camera system with AI technology for stunning photos.</p>
+        </div>
+        <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9">
+    </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="contact">
+    <h2>Contact Us</h2>
+    <p>Have questions? We’d love to hear from you.</p>
+
+    <form>
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <textarea rows="5" placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+    </form>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    © 2026 Orix Electronics. All rights reserved.
+</footer>
+
+<script>
+const sections = document.querySelectorAll('.section');
+
+window.addEventListener('scroll', () => {
+    const triggerBottom = window.innerHeight * 0.85;
+
+    sections.forEach(section => {
+        const sectionTop = section.getBoundingClientRect().top;
+
+        if(sectionTop < triggerBottom){
+            section.classList.add('show');
+        }
+    });
+});
+function openLogin(){
+    document.getElementById("loginModal").classList.add("active");
+}
+
+function closeLogin(){
+    document.getElementById("loginModal").classList.remove("active");
+}
+
+function openSignup(){
+    document.getElementById("signupModal").classList.add("active");
+}
+
+function closeSignup(){
+    document.getElementById("signupModal").classList.remove("active");
+}
+document.addEventListener("DOMContentLoaded", function(){
+
+    const loginForm = document.querySelector("#loginModal form");
+    const signupForm = document.querySelector("#signupModal form");
+
+    loginForm.addEventListener("submit", function(e){
+        e.preventDefault();
+        showProfile();
+        closeLogin();
+    });
+
+    signupForm.addEventListener("submit", function(e){
+        e.preventDefault();
+        showProfile();
+        closeSignup();
+    });
+
+});
+
+/* SHOW PROFILE ICON */
+function showProfile(){
+    document.getElementById("authArea").innerHTML = `
+        <div class="profile" onclick="toggleProfile(this)">
+            <div class="profile-icon">👤</div>
+            <div class="profile-dropdown">
+    <button>My Orders</button>
+    <button>My Account</button>
+    <button>Wishlist</button>
+    <button onclick="logout()">Logout</button>
+</div>
+        </div>
+    `;
+}
+
+/* TOGGLE DROPDOWN */
+function toggleProfile(element){
+    element.classList.toggle("active");
+}
+
+/* LOGOUT */
+function logout(){
+    document.getElementById("authArea").innerHTML = `
+        <button onclick="openLogin()" class="auth-btn">Login</button>
+        <button onclick="openSignup()" class="auth-btn signup-btn">Sign Up</button>
+    `;
+}
+function searchPage(){
+
+    let query = document.getElementById("searchInput").value.toLowerCase();
+
+    if(query.includes("store")){
+        window.location.href="index.html";
+    }
+
+    else if(query.includes("tablet")){
+        window.location.href="tablet.html";
+    }
+
+    else if(query.includes("smartphone")){
+        window.location.href="smartphones.html";
+    }
+
+    else if(query.includes("laptop")){
+        window.location.href="laptops.html";
+    }
+
+    else if(query.includes("airpods") || query.includes("watch")){
+        window.location.href="appliances.html";
+    }
+
+    else if(query.includes("support")){
+        window.location.href="support.html";
+    }
+
+    else{
+        alert("Product not found");
+    }
+
+}
+/* BACK TO TOP BUTTON */
+let topBtn=document.getElementById("topBtn");
+
+window.onscroll=function(){
+if(document.body.scrollTop>300 || document.documentElement.scrollTop>300){
+topBtn.style.display="block";
+}else{
+topBtn.style.display="none";
+}
+}
+
+function topFunction(){
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* SEARCH SUGGESTIONS */
+const products=["Store","Tablet","Smartphone","Laptop","AirPods","Support"];
+
+function showSuggestions(){
+
+let input=document.getElementById("searchInput").value.toLowerCase();
+let suggestionBox=document.getElementById("suggestions");
+
+suggestionBox.innerHTML="";
+
+if(input==="") return;
+
+products.forEach(product=>{
+if(product.toLowerCase().includes(input)){
+let div=document.createElement("div");
+div.innerText=product;
+
+div.onclick=function(){
+openPage(product);
+};
+
+suggestionBox.appendChild(div);
+}
+});
+
+}
+
+/* OPEN PAGE */
+function openPage(product){
+
+if(product==="Store") window.location.href="index.html";
+if(product==="Tablet") window.location.href="tablet.html";
+if(product==="Smartphone") window.location.href="smartphones.html";
+if(product==="Laptop") window.location.href="laptops.html";
+if(product==="AirPods") window.location.href="appliances.html";
+if(product==="Support") window.location.href="support.html";
+
+}
+</script>
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeLogin()">×</span>
+        <h2>Login</h2>
+        <form>
+            <input type="email" placeholder="Email Address" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal" id="signupModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeSignup()">×</span>
+        <h2>Create Account</h2>
+        <form>
+            <input type="text" placeholder="Full Name" required>
+            <input type="email" placeholder="Email Address" required>
+            <input type="password" placeholder="Create Password" required>
+            <button type="submit">Sign Up</button>
+        </form>
+    </div>
+</div>
+<button onclick="topFunction()" id="topBtn">⬆</button>
+</body>
+</html>
